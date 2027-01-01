@@ -4,32 +4,36 @@ name: Build Beta Lab APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'Beta_Lab_Android_Studio_Project.zip'
-      - '.github/workflows/build-apk.yml'
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract project
+      - name: Extract Android project
         run: |
-          unzip -o Beta_Lab_Android_Studio_Project.zip -d android-project
-          cd android-project
-          gradle wrapper --gradle-version 8.9
+          unzip -o Beta_Lab_Android_Studio_Project.zip -d android_project
+          mkdir -p android_project/app/src/main/assets
+
+      - name: Extract Beta Lab V9
+        run: |
+          mkdir -p v9
+          unzip -o Beta_Lab_Netlify_V9_InFlow_Header_Test.zip -d v9
+          cp -r v9/. android_project/app/src/main/assets/
 
       - name: Build APK
-        working-directory: android-project
+        working-directory: android_project
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -37,5 +41,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Beta-Lab-APK
-          path: android-project/app/build/outputs/apk/debug/app-debug.apk
+          name: Beta-Lab-V9-APK
+          path: android_project/app/build/outputs/apk/debug/*.apk
